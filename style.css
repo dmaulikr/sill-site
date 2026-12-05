@@ -63,6 +63,14 @@ footer a { color: var(--ink3); margin: 0 6px; }
   border-radius: 10px; padding: 9px 18px; cursor: pointer;
 }
 .button.quiet { background: transparent; color: var(--accent); border: 0.5px solid var(--hairline); }
+a.button { display: inline-block; text-decoration: none; color: var(--paper); }
+a.button:hover { color: var(--paper); }
+.demand {
+  background: var(--paper2); border: 0.5px solid var(--hairline); border-radius: 14px;
+  padding: 14px 16px; margin: 8px 0 4px;
+}
+.demand p:last-child { margin-bottom: 0; }
+.tool-faq h3 { font-size: 17px; font-weight: 600; margin: 22px 0 6px; }
 .table-wrap { overflow-x: auto; margin: 22px 0; }
 table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
 th, td { text-align: left; vertical-align: top; padding: 10px 10px 10px 0; border-bottom: 0.5px solid var(--hairline); }

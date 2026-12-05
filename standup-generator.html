@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<title>Standup generator from git log (free, runs in your browser) — Sill</title>
-<meta name="description" content="Paste your git log output and get a clean daily standup for Slack, Teams or Jira. Drops merge commits and feat:/fix: prefixes, keeps ticket IDs, groups by repo. Nothing is uploaded.">
+<title>Git log to standup — daily standup generator from git commits — Sill</title>
+<meta name="description" content="Paste git log --oneline or a default git log and copy a Yesterday / Today / Blockers standup. Free daily standup generator from git commits. Nothing is uploaded.">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="canonical" href="https://dmaulikr.github.io/sill-site/standup-generator.html">
-<meta property="og:title" content="Standup generator from git log">
-<meta property="og:description" content="Paste git log, add today and blockers, copy a clean standup for Slack, Teams or Jira. Runs in your browser; nothing is uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dmaulikr.github.io/sill-site/standup-generator.html">
+<meta property="og:title" content="Git log to standup">
+<meta property="og:description" content="Daily standup generator from git commits. Paste git log --oneline or a default git log, then copy Yesterday / Today / Blockers. Nothing is uploaded.">
 <meta property="og:image" content="https://dmaulikr.github.io/sill-site/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="apple-itunes-app" content="app-id=6823163147">
@@ -19,15 +21,43 @@
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "Standup generator from git log",
+  "name": "Git log to standup",
   "url": "https://dmaulikr.github.io/sill-site/standup-generator.html",
-  "description": "Paste git log output and get a clean Yesterday / Today / Blockers standup for Slack, Microsoft Teams or Jira. Runs in the browser; nothing is uploaded.",
+  "description": "Daily standup generator from git commits. Paste git log --oneline or a default git log and copy a Yesterday / Today / Blockers standup. Runs in the browser; nothing is uploaded.",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Any",
   "browserRequirements": "Requires JavaScript",
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "publisher": { "@type": "Organization", "name": "Sill", "url": "https://dmaulikr.github.io/sill-site/" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does this page upload my git log?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. The generator is JavaScript in your browser. Text you paste is not sent to a server, saved or tracked. Close the tab and it is gone." }
+    },
+    {
+      "@type": "Question",
+      "name": "Which git log formats can I paste?",
+      "acceptedAnswer": { "@type": "Answer", "text": "git log --oneline, including git log --since=yesterday --oneline, and the default git log with its commit, Author and Date lines. Lines that already start with * work too. Prefixes such as feat:, fix(sync): and chore: are removed. Merge commits are dropped. Ticket IDs such as SYNC-142 stay." }
+    },
+    {
+      "@type": "Question",
+      "name": "Will it rewrite my commit messages?",
+      "acceptedAnswer": { "@type": "Answer", "text": "It removes the hash, branch decorations, list markers and the conventional-commit type, then capitalises the first letter. The rest of the subject stays as you wrote it." }
+    },
+    {
+      "@type": "Question",
+      "name": "How is this different from Sill?",
+      "acceptedAnswer": { "@type": "Answer", "text": "This page formats a standup from text you paste. On a Mac, Sill reads local git history, meaning commit messages and times, not source code, and adds the tasks you finish and the follow-ups you log. A blocker in the app includes how long it has been open and how many times you followed up. Sill runs on Mac, iPhone, iPad and Apple Watch. There is no account and no server." }
+    }
+  ]
 }
 </script>
 </head>
@@ -38,8 +68,8 @@
 </nav>
 <main class="page">
 <div class="label">Free tool · Standups</div>
-<h1>Standup generator from git log.</h1>
-<p>Paste yesterday's commits, add what you're doing today and what you're stuck on, and copy a standup for Slack, Teams or Jira.</p>
+<h1>Git log to standup.</h1>
+<p>Paste <code>git log --since=yesterday --oneline</code>, or the default <code>git log</code>. Add what you're doing today and what you're stuck on, and copy a Yesterday / Today / Blockers standup for Slack, Teams or Jira.</p>
 <p><strong>It runs in your browser.</strong> Nothing you paste is uploaded, saved or tracked. Close the tab and it's gone.</p>
 
 <h2>1. Get yesterday's commits</h2>
@@ -49,12 +79,12 @@
 <p><strong>On a Monday</strong>, look back to Friday instead:</p>
 <div class="standup">git log --all --since="last friday" \
   --author="$(git config user.email)" --no-merges --format='* %s'</div>
-<p>Work in several repos? Use the loop in <a href="git-standup.html">Write your standup from git log</a>. The generator groups its lines by repo.</p>
+<p>Work in several repos? Use the loop in <a href="git-standup.html">Write your standup from git log</a>. The generator groups its lines by repo. <code>git log --oneline</code> and the default <code>git log</code> paste in as they are; hashes and <code>feat:</code> / <code>fix:</code> / <code>chore:</code> prefixes are removed.</p>
 
 <h2>2. Paste, add today, copy</h2>
 <div class="tool" id="tool">
   <label for="commits">Your git log output</label>
-  <textarea id="commits" rows="8" spellcheck="false" autocomplete="off" placeholder="* feat(sync): SYNC-142 retry failed uploads&#10;* fix: stop duplicate saves on slow networks&#10;* Merge branch 'main' into sync-retry"></textarea>
+  <textarea id="commits" rows="8" spellcheck="false" autocomplete="off" placeholder="a1b2c3d feat(sync): SYNC-142 retry failed uploads&#10;e4f5a67 fix: stop duplicate saves on slow networks&#10;b7e8f90 Merge branch 'main' into sync-retry"></textarea>
   <div class="row">
     <button type="button" class="button quiet" id="sample">Try a sample</button>
     <button type="button" class="button quiet" id="clear">Clear</button>
@@ -82,9 +112,15 @@
   <textarea id="output" rows="12" readonly spellcheck="false" placeholder="Paste your commits above and your standup appears here."></textarea>
   <div class="row">
     <button type="button" class="button" id="copy">Copy standup</button>
+    <button type="button" class="button quiet" id="copy-slack">Copy as Slack markdown</button>
     <span class="muted" id="status" role="status" aria-live="polite"></span>
   </div>
   <p class="muted" id="summary"></p>
+  <p><a class="button" href="https://apps.apple.com/app/apple-store/id6823163147?pt=128885861&amp;ct=git-log-tool&amp;mt=8">Get Sill for Mac and iPhone</a></p>
+  <aside class="demand" aria-label="Sill for teams">
+    <p><strong>Team lead?</strong> Want Sill to track who's blocked and for how long across your team?</p>
+    <p>Sill today does this for your own blockers: how long each one has been open, and how many times you followed up. It does not show a team. <a href="mailto:aethelianlabs@gmail.com?subject=Sill%20for%20teams">Email aethelianlabs@gmail.com</a> if you want that.</p>
+  </aside>
 </div>
 <noscript><p>The generator needs JavaScript. The command above still works on its own.</p></noscript>
 
@@ -99,6 +135,37 @@
 </ul>
 <p>It doesn't rewrite your messages. "Add retry wrapper" is still an implementation detail. For turning commits into outcomes, see the tips in <a href="git-standup.html">the git log guide</a> and the shapes in <a href="standup-examples.html">12 standup examples</a>.</p>
 
+<h2>Example</h2>
+<p>Input, from <code>git log --since=yesterday --oneline</code>:</p>
+<div class="standup">a1b2c3d feat(sync): retry failed uploads
+e4f5a67 fix: stop duplicate saves on slow networks
+9c0d1e2 chore: bump the sync SDK
+b7e8f90 Merge branch 'main' into sync-retry</div>
+<p>Output. The merge line is dropped, and the conventional-commit prefixes are removed:</p>
+<div class="standup">Yesterday:
+* Retry failed uploads
+* Stop duplicate saves on slow networks
+* Bump the sync SDK
+
+Today:
+* Review the offline edits PR
+
+Blockers:
+* None</div>
+<p>Copy as Slack markdown uses Slack's text style instead: <code>*Yesterday*</code> and <code>•</code> bullets. The standup box follows the Format menu, which also has Microsoft Teams and Jira.</p>
+
+<h2>Questions</h2>
+<div class="tool-faq">
+  <h3>Does this page upload my git log?</h3>
+  <p>No. The generator is JavaScript in your browser. Text you paste is not sent to a server, saved or tracked. Close the tab and it is gone.</p>
+  <h3>Which git log formats can I paste?</h3>
+  <p><code>git log --oneline</code>, including <code>git log --since=yesterday --oneline</code>, and the default <code>git log</code> with its commit, Author and Date lines. Lines that already start with <code>*</code> work too. Prefixes such as <code>feat:</code>, <code>fix(sync):</code> and <code>chore:</code> are removed. Merge commits are dropped. Ticket IDs such as <code>SYNC-142</code> stay.</p>
+  <h3>Will it rewrite my commit messages?</h3>
+  <p>It removes the hash, branch decorations, list markers and the conventional-commit type, then capitalises the first letter. The rest of the subject stays as you wrote it.</p>
+  <h3>How is this different from Sill?</h3>
+  <p>This page formats a standup from text you paste. On a Mac, Sill reads local git history, meaning commit messages and times, not source code, and adds the tasks you finish and the follow-ups you log. A blocker in the app includes how long it has been open and how many times you followed up. Sill runs on Mac, iPhone, iPad and Apple Watch. There is no account and no server.</p>
+</div>
+
 <h2>Where this falls short</h2>
 <p>A generator can only tidy what git knows. Four gaps show up most weeks:</p>
 <ul>
@@ -109,7 +176,7 @@
 </ul>
 <p><strong>Sill</strong> covers most of this. On the Mac, Sill reads the local git history of your repos (commit messages and times, never your code) and writes Yesterday, Today and Blockers from your commits, the tasks you finish and the follow-ups you log. Monday's standup looks back to Friday on its own, and the timeline keeps every day, so after time off you can copy a worklog for any date range.</p>
 <p>Commits are read only by the Mac app, and they never leave that Mac. On iPhone, iPad and Apple Watch, Sill tracks the tasks you finish and the blockers you're waiting on, with receipts like <span class="receipt">day 6, asked 3×</span>, and syncs them through your own iCloud. So a second machine's commits still need that machine, but your tasks and follow-ups are everywhere. No account, no server, no analytics.</p>
-<p><a href="https://apps.apple.com/app/apple-store/id6823163147?ppid=b4acaca7-a7e6-42d1-832f-540e944b05cd&amp;pt=128885861&amp;ct=tool-git&amp;mt=8">Get Sill on the App Store</a> — free for Mac, iPhone, iPad and Apple Watch, including the set-time standup reminder. Sill Pro is an optional paid upgrade. Your team already uses a standup bot? See <a href="standup-bots-vs-sill.html">how Sill works with Geekbot, Standuply and Range</a>.</p>
+<p><a href="https://apps.apple.com/app/apple-store/id6823163147?ppid=b4acaca7-a7e6-42d1-832f-540e944b05cd&amp;pt=128885861&amp;ct=git-log-tool&amp;mt=8">Get Sill on the App Store</a> — free for Mac, iPhone, iPad and Apple Watch, including the set-time standup reminder. Sill Pro is an optional paid upgrade. Your team already uses a standup bot? See <a href="standup-bots-vs-sill.html">how Sill works with Geekbot, Standuply and Range</a>.</p>
 </main>
 <footer>
   © 2026 Sill · <a href="standup-generator.html">Standup generator</a> · <a href="git-standup.html">Standup from git</a> · <a href="standup-examples.html">Standup examples</a> · <a href="self-review-examples.html">Self-review examples</a> · <a href="self-review-generator.html">Self-review generator</a> · <a href="brag-doc-template.html">Brag doc template</a> · <a href="year-end-review-template.html">Year-end review template</a> · <a href="follow-up-templates.html">Follow-up templates</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a>
@@ -120,7 +187,8 @@ var CONVENTIONAL_RE = /^(?:feat|fix|chore|refactor|docs|test|perf|build|ci|style
 var CONVENTIONAL_TYPE_RE = /^(?:feat|fix|chore|refactor|docs|test|perf|build|ci|style)$/i;
 var TICKET_RE = /^[A-Z][A-Z0-9]+-\d+$/;
 var MERGE_RE = /^(?:Merge (?:branch|branches|remote-tracking branch|pull request|tag|commit)\b|Merge ['"]|Merged in |Merged PR \d+)/i;
-var COMMIT_HEADER_RE = /^commit [0-9a-f]{7,40}\b/;
+var COMMIT_HEADER_RE = /^commit [0-9a-f]{7,64}\b/;
+var GIT_META_RE = /^(?:Author|AuthorDate|Commit|CommitDate|Committer|Date):\s/;
 
 // Turns pasted text into commit subjects: handles `--format='* %s'`,
 // `--oneline` (hashes and decorations) and the default `git log` layout.
@@ -128,15 +196,18 @@ function extractSubjects(text) {
   var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
   var out = [];
   var i, line;
-  if (lines.some(function (l) { return COMMIT_HEADER_RE.test(l); })) {
+  if (lines.some(function (l) { return COMMIT_HEADER_RE.test(l.trim()); })) {
     var want = false, isMerge = false;
     for (i = 0; i < lines.length; i++) {
-      line = lines[i];
+      line = lines[i].trim();
       if (COMMIT_HEADER_RE.test(line)) { want = true; isMerge = false; continue; }
-      if (!want || !line.trim()) continue;
+      if (!want || !line) continue;
       if (/^Merge:\s/.test(line)) { isMerge = true; continue; }
-      if (/^[A-Za-z-]+:\s/.test(line)) continue; // Author:, Date:
-      if (!isMerge) out.push(line.trim());
+      if (GIT_META_RE.test(line)) continue; // Author:, Date:, not feat: or fix:
+      // A Merge: header means this commit is a merge even if the subject
+      // was rewritten. Push a subject cleanCommits will count and drop.
+      if (isMerge) out.push(MERGE_RE.test(line) ? line : 'Merge commit');
+      else out.push(line);
       want = false;
     }
     return out;
@@ -148,9 +219,9 @@ function extractSubjects(text) {
     if (/\bgit\b.*\blog\b.*\s--/.test(line)) continue;           // the command itself
     out.push(line);
   }
-  if (out.length && out.every(function (s) { return /^[0-9a-f]{7,40}\s+\S/.test(s); })) {
+  if (out.length && out.every(function (s) { return /^[0-9a-f]{7,64}\s+\S/.test(s); })) {
     out = out.map(function (s) {
-      return s.replace(/^[0-9a-f]{7,40}\s+/, '').replace(/^\([^)]*\)\s+/, '');
+      return s.replace(/^[0-9a-f]{7,64}\s+/, '').replace(/^\([^)]*\)\s+/, '');
     });
   }
   return out;
@@ -298,25 +369,35 @@ function formatStandup(parsed, opts) {
     summary.textContent = bits.join(' · ') + '.';
   }
 
-  function copied(ok) {
-    status.textContent = ok ? 'Copied.' : 'Select the text and copy it (⌘C or Ctrl+C).';
-  }
-
-  function fallbackCopy() {
-    var ok = false;
-    output.focus();
-    output.select();
-    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    copied(ok);
-  }
-
-  function copy() {
-    if (!output.value) { status.textContent = 'Nothing to copy yet.'; return; }
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(output.value).then(function () { copied(true); }, fallbackCopy);
-    } else {
-      fallbackCopy();
+  function writeClipboard(text, okLabel) {
+    if (!text) { status.textContent = 'Nothing to copy yet.'; return; }
+    function copied(ok) {
+      status.textContent = ok ? okLabel : 'Select the text and copy it (⌘C or Ctrl+C).';
     }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      copied(ok);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { copied(true); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function slackText() {
+    return formatStandup(cleanCommits(commits.value), {
+      heading: heading.value, today: today.value, blockers: blockers.value, format: 'slack'
+    });
   }
 
   [commits, today, blockers].forEach(function (x) { x.addEventListener('input', render); });
@@ -332,7 +413,8 @@ function formatStandup(parsed, opts) {
     render();
     commits.focus();
   });
-  el('copy').addEventListener('click', copy);
+  el('copy').addEventListener('click', function () { writeClipboard(output.value, 'Copied.'); });
+  el('copy-slack').addEventListener('click', function () { writeClipboard(slackText(), 'Copied for Slack.'); });
   render();
 })();
 </script>
